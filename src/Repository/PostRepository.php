@@ -47,7 +47,7 @@ class PostRepository extends ServiceEntityRepository
             ->innerJoin('p.author', 'a')
             ->leftJoin('p.tags', 't')
             ->where('p.publishedAt <= :now')
-            ->orderBy('p.publishedAt', 'DESC')
+            ->orderBy('p.publishedAt', \SortDirection::Descending)
             ->setParameter('now', new \DateTimeImmutable())
         ;
 
@@ -81,7 +81,7 @@ class PostRepository extends ServiceEntityRepository
 
         /** @var Post[] $result */
         $result = $queryBuilder
-            ->orderBy('p.publishedAt', 'DESC')
+            ->orderBy('p.publishedAt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult()
