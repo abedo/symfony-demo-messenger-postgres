@@ -35,12 +35,12 @@
         "symfony/remote-event": "^8",
         "symfony/runtime": "^8",
         "symfony/security-bundle": "^8",
-        "symfony/stimulus-bundle": "^2.12",
+        "symfony/stimulus-bundle": "^3.6",
         "symfony/string": "^8",
         "symfony/translation": "^8",
         "symfony/twig-bundle": "^8",
-        "symfony/ux-icons": "^2.20",
-        "symfony/ux-live-component": "^2.6",
+        "symfony/ux-icons": "^3.6",
+        "symfony/ux-live-component": "^3.6",
         "symfony/validator": "^8",
         "symfony/webhook": "^8",
         "symfony/yaml": "^8",
@@ -102,7 +102,7 @@
     },
     "scripts": {
         "auto-scripts": {
-            "-r \"@rename('.env.local.demo', '.env.local');\"": "php-script",
+            "-r \"if (!file_exists('.env.local') && file_exists('.env.local.demo')) { copy('.env.local.demo', '.env.local'); }\"": "php-script",
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd",
@@ -118,7 +118,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": true,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     }
 }
