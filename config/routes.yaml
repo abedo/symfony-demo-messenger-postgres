@@ -7,15 +7,22 @@
 # To list all registered routes, run the following command:
 #   php bin/console debug:router
 
-# These lines define a route using YAML configuration. The controller used by
-# the route (FrameworkBundle:Template:template) is a convenient shortcut when
-# the template can be rendered without executing any logic in your own controller.
+# These lines define a route using YAML configuration. The "template" option is
+# a convenient shortcut when the template can be rendered without executing any
+# logic in your own controller.
 # See https://symfony.com/doc/current/templates.html#rendering-a-template-directly-from-a-route
 homepage:
     path: /{_locale}
-    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController::templateAction
+    template: default/homepage.html.twig
     defaults:
-        template: default/homepage.html.twig
+        _locale: '%app.locale%'
+
+# Sidebar fragment, rendered with ESI from the base template (see base.html.twig)
+blog_about_fragment:
+    path: /{_locale}/fragment/about
+    template: blog/about.html.twig
+    defaults:
+        sharedAge: 600
         _locale: '%app.locale%'
 
 controllers:
