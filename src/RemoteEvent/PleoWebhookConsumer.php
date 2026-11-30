@@ -33,7 +33,7 @@ final class PleoWebhookConsumer implements ConsumerInterface
             'getId' => $event->getId(),
         ]);
 
-        dump('Otrzymano webhook dla zamówienia: ' . $event->getId());
-//        throw new \RuntimeException('Celowy błąd do testowania failure_transport!');
+        dump('Otrzymano webhook dla zamówienia: '.$event->getId());
+        //        throw new \RuntimeException('Celowy błąd do testowania failure_transport!');
     }
 }

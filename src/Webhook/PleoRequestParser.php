@@ -15,7 +15,6 @@ use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\IsJsonRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RemoteEvent\RemoteEvent;
 use Symfony\Component\Webhook\Client\AbstractRequestParser;
 use Symfony\Component\Webhook\Exception\RejectWebhookException;
@@ -30,9 +29,8 @@ final class PleoRequestParser extends AbstractRequestParser
     /**
      * @throws JsonException
      */
-    protected function doParse(Request $request, #[\SensitiveParameter] string $secret): ?RemoteEvent
+    protected function doParse(Request $request, #[\SensitiveParameter] string $secret): RemoteEvent
     {
-
         // Tutaj weryfikujesz podpis (np. X-Hub-Signature) używając $secret
         // Jeśli coś jest nie tak: throw new RejectWebhookException(406, 'Błędny podpis');
 

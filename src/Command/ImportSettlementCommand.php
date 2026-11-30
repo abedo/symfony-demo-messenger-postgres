@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * This file is part of the Symfony package.
+ *
+ * (c) Fabien Potencier <fabien@symfony.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace App\Command;
 
 use App\Message\ProcessLineMessage;
@@ -9,7 +18,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsCommand(
@@ -28,10 +36,11 @@ class ImportSettlementCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $filePath = __DIR__ . '/../../public/AVR20251222-650-3.csv';
+        $filePath = __DIR__.'/../../public/AVR20251222-650-3.csv';
 
         if (!file_exists($filePath)) {
-            $io->error(sprintf('Plik nie istnieje: %s', $filePath));
+            $io->error(\sprintf('Plik nie istnieje: %s', $filePath));
+
             return Command::FAILURE;
         }
 
@@ -46,11 +55,10 @@ class ImportSettlementCommand extends Command
 
         $cashSettlementLines = [];
         while (($line = fgetcsv($handle, 0, ';', '"', '\\')) !== false) {
-
-            $amount = (string)$line[count($line) - 5];
-            $gatewayReference = $line[count($line) - 1];
-            $type = $line[count($line) - 2];
-            $paymentTransactionId = $line[count($line) - 2];
+            $amount = (string) $line[\count($line) - 5];
+            $gatewayReference = $line[\count($line) - 1];
+            $type = $line[\count($line) - 2];
+            $paymentTransactionId = $line[\count($line) - 2];
 
             if (!isset($cashSettlementLines[$gatewayReference])) {
                 $cashSettlementLines[$gatewayReference] = [
@@ -58,19 +66,19 @@ class ImportSettlementCommand extends Command
                 ];
             }
 
-// Zakładamy, że $amount to np. '610.80' lub 610.8
-            $currentAmountStr = (string) ($cashSettlementLines[$gatewayReference]['amount'] ?? '0');
+            // Zakładamy, że $amount to np. '610.80' lub 610.8
+            $currentAmountStr = $cashSettlementLines[$gatewayReference]['amount'];
             $newAmountStr = (string) $amount;
 
-// 1. Konwersja obu wartości na grosze (int)
-// round() jest kluczowy, bo (int)('610.80' * 100) może czasem dać 61079 przez błędy float
+            // 1. Konwersja obu wartości na grosze (int)
+            // round() jest kluczowy, bo (int)('610.80' * 100) może czasem dać 61079 przez błędy float
             $currentCents = (int) round((float) $currentAmountStr * 100);
             $newCents = (int) round((float) $newAmountStr * 100);
 
-// 2. Dodawanie na liczbach całkowitych
+            // 2. Dodawanie na liczbach całkowitych
             $totalCents = $currentCents + $newCents;
 
-// 3. Powrót do stringa w formacie '0.00'
+            // 3. Powrót do stringa w formacie '0.00'
             $cashSettlementLines[$gatewayReference]['amount'] = number_format($totalCents / 100, 2, '.', '');
         }
 
@@ -80,24 +88,24 @@ class ImportSettlementCommand extends Command
                 // $io->text($line[count($line) - 3]);
                 $this->bus->dispatch(new ProcessLineMessage($gatewayReference, $cashSettlementLine['amount']));
 
-                $i++;
+                ++$i;
 
                 // Co 500 linii robimy flush, co fizycznie zapisuje paczkę
                 // wiadomości w tabeli messenger_messages w jednej transakcji
-                if ($i % $batchSize === 0) {
+                if (0 === $i % $batchSize) {
                     $this->entityManager->flush();
                     $this->entityManager->clear(); // Czyścimy UnitOfWork, by zwolnić RAM
                     $io->progressAdvance($batchSize);
                 }
 
                 if (2500 === $i) {
-                     // throw new \Exception('test doctrine_transaction');
+                    // throw new \Exception('test doctrine_transaction');
                 }
             } catch (\Exception $e) {
                 if ($this->entityManager->getConnection()->isTransactionActive()) {
                     $this->entityManager->getConnection()->rollBack();
                 }
-                $output->writeln("Wykonałem rollback: " . $e->getMessage());
+                $output->writeln('Wykonałem rollback: '.$e->getMessage());
 
                 return Command::FAILURE;
             }
@@ -109,9 +117,9 @@ class ImportSettlementCommand extends Command
         VALUES (:batchId, :total, :processed)';
 
         $conn->executeStatement($sql, [
-            'batchId'   => 113,
-            'total'     => $i,
-            'processed' => 0
+            'batchId' => 113,
+            'total' => $i,
+            'processed' => 0,
         ]);
 
         // Flush końcowy dla ostatnich rekordów
@@ -121,7 +129,7 @@ class ImportSettlementCommand extends Command
 
         fclose($handle);
         $io->progressFinish();
-        $io->success(sprintf('Zlecono %d linii do przetworzenia.', $i));
+        $io->success(\sprintf('Zlecono %d linii do przetworzenia.', $i));
 
         return Command::SUCCESS;
     }

@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * This file is part of the Symfony package.
+ *
+ * (c) Fabien Potencier <fabien@symfony.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace App\Message;
 
 use Psr\Log\LoggerInterface;
@@ -14,11 +23,11 @@ class RunExternalCommandHandler
 {
     public function __construct(
         private LoggerInterface $logger,
-        private KernelInterface $kernel
+        private KernelInterface $kernel,
     ) {
     }
 
-    public function __invoke(RunExternalCommand $message)
+    public function __invoke(RunExternalCommand $message): void
     {
         $application = new Application($this->kernel);
         $application->setAutoExit(false);
@@ -38,6 +47,8 @@ class RunExternalCommandHandler
                 'getMessage' => $throwable->getMessage(),
                 'content' => $output->fetch(),
             ]);
+
+            return;
         }
 
         $this->logger->info('MessageDebug', [

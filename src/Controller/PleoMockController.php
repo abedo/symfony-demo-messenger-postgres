@@ -1,13 +1,19 @@
 <?php
 
+/*
+ * This file is part of the Symfony package.
+ *
+ * (c) Fabien Potencier <fabien@symfony.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 #[Route('/v2', name: 'pleo_mock_')]
 class PleoMockController extends AbstractController
@@ -17,13 +23,13 @@ class PleoMockController extends AbstractController
     public function __construct()
     {
         // Ścieżka do folderu z plikami JSON
-        $this->dataDir = __DIR__ . '/../../public/data';
+        $this->dataDir = __DIR__.'/../../public/data';
     }
 
     #[Route('/export-jobs/{exportJobId}', name: 'get_export_job', methods: ['GET'])]
     public function getExportJob(string $exportJobId): JsonResponse
     {
-        $filePath = $this->dataDir . '/export_job.json';
+        $filePath = $this->dataDir.'/export_job.json';
 
         return $this->createJsonResponseFromFile($filePath);
     }
@@ -31,13 +37,13 @@ class PleoMockController extends AbstractController
     #[Route('/export-jobs/{exportJobId}/items', name: 'get_export_items', methods: ['GET'])]
     public function getExportItems(string $exportJobId): JsonResponse
     {
-        $filePath = $this->dataDir . '/export_items.json';
+        $filePath = $this->dataDir.'/export_items.json';
 
         return $this->createJsonResponseFromFile($filePath);
     }
 
     /**
-     * Pomocnicza metoda do wczytywania pliku i zwracania JSON
+     * Pomocnicza metoda do wczytywania pliku i zwracania JSON.
      */
     private function createJsonResponseFromFile(string $path): JsonResponse
     {
@@ -51,7 +57,7 @@ class PleoMockController extends AbstractController
         // i Symfony mogło ustawić odpowiednie nagłówki Content-Type
         $data = json_decode($content, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (\JSON_ERROR_NONE !== json_last_error()) {
             return new JsonResponse(['error' => 'Invalid JSON format in file'], 500);
         }
 
