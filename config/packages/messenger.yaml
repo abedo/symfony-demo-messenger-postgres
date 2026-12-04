@@ -30,3 +30,4 @@ framework:
             'App\Message\SmsNotification': async
             'App\Message\ProcessLineMessage': import_queue
             'App\Message\RunExternalCommand': async
+            'App\Message\PeriodSyncMessage': async

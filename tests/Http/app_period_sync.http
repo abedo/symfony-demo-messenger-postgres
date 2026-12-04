@@ -1,0 +1,17 @@
+# Handled normally
+GET http://localhost:9074/pl/period/sync/open
+Accept: application/json
+
+###
+
+# PeriodClosedException is ignored: warning in the log, no retry, nothing in the failed transport
+GET http://localhost:9074/pl/period/sync/closed
+Accept: application/json
+
+###
+
+# RuntimeException is retried 3 times, then lands in the failed transport
+GET http://localhost:9074/pl/period/sync/broken
+Accept: application/json
+
+###
