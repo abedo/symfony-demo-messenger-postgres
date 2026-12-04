@@ -13,6 +13,8 @@ framework:
         transports:
             async:
                 dsn: "%env(MESSENGER_TRANSPORT_DSN)%"
+                # RunCommandMessage and RunProcessMessage can execute code, so their handlers require signed messages
+                sign: true
                 retry_strategy:
                     max_retries: 3
                     # milliseconds delay
@@ -23,11 +25,16 @@ framework:
                 options:
                     queue_name: import_queue
 
-            failed: 'doctrine://default?queue_name=failed'
+            failed:
+                dsn: 'doctrine://default?queue_name=failed'
+                # the failure transport of a signing transport must sign too
+                sign: true
 
         routing:
             # async is whatever name you gave your transport above
             'App\Message\SmsNotification': async
             'App\Message\ProcessLineMessage': import_queue
-            'App\Message\RunExternalCommand': async
+            # built-in messages from Symfony components, handled by handlers shipped with them
+            'Symfony\Component\Console\Messenger\RunCommandMessage': async
+            'Symfony\Component\Process\Messenger\RunProcessMessage': async
             'App\Message\PeriodSyncMessage': async

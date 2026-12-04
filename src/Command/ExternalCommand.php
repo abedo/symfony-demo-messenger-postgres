@@ -11,17 +11,17 @@
 
 namespace App\Command;
 
-use App\Message\RunExternalCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Messenger\RunCommandMessage;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsCommand(
     name: 'app:external-command',
-    description: 'Dispatches RunExternalCommand with commandName param',
+    description: 'Dispatches RunCommandMessage, so a console command runs in the messenger worker',
 )]
 class ExternalCommand extends Command
 {
@@ -40,8 +40,9 @@ class ExternalCommand extends Command
 
     public function __invoke(): int
     {
-        // will cause the RunExternalCommandHandler to be called
-        $this->bus->dispatch(new RunExternalCommand('messenger:stats'));
+        // handled by Symfony's RunCommandMessageHandler in the worker (messenger:consume async)
+        // throwOnFailure (default true): non-zero exit code throws RunCommandFailedException, so the message is retried
+        $this->bus->dispatch(new RunCommandMessage('messenger:stats'));
 
         $this->io->title('ExternalCommand');
 

@@ -32,6 +32,7 @@
         "symfony/messenger": "^8",
         "symfony/monolog-bundle": "^4",
         "symfony/polyfill-intl-messageformatter": "^1.12",
+        "symfony/process": "^8",
         "symfony/remote-event": "^8",
         "symfony/runtime": "^8",
         "symfony/security-bundle": "^8",
